@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>天天 旅遊顧問｜自動編排行程・中文旗艦版</title>
+
+  <!-- 既有樣式（保留你的淺色主題） -->
+  <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- 自動排行程：輕量補充樣式（避免與既有 .popular 衝突） -->
+  <style>
+    /* 區塊底色與標題 */
+    #auto { padding: 64px 0; background: #f8fafc; }
+    #auto .section-title { color: #0f172a; margin-bottom: 8px; letter-spacing: 0.5px; }
+    #auto .section-subtitle { color: #64748b; margin: 0 0 22px; }
+
+    /* 卡片與排版 */
+    #auto .auto-wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; }
+    #auto .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, .06); border: 1px solid #e5e7eb; }
+
+    /* 表單一致性（高度/圓角/字體） */
+    #auto form label { font-size: 13px; color: #374151; font-weight: 600; display: block; margin: 14px 0 6px; }
+    #auto .input-field, #auto select, #auto textarea { width: 100%; border: 1px solid #d1d5db; border-radius: 10px; padding: 11px 12px; font-size: 14px; background: #fff; color: #0f172a; height: 44px; }
+    #auto textarea { height: 72px; }
+    #auto select[multiple] { height: 120px; padding: 8px; }
+
+    /* 工具列按鈕：用 emoji 取代外部 icon，避免顯示異常 */
+    #auto .toolbar { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+    #auto .toolbar .btn { flex: 1; min-width: 160px; }
+
+    /* 旅程卡片 */
+    #auto .sum { color: #334155; font-weight: 600; margin-bottom: 10px; }
+    #auto .itinerary-day { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; background: #fff; }
+    #auto .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    #auto .slot { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; background: #f9fafb; }
+    #auto .slot h4 { font-size: 13px; color: #64748b; margin: 0 0 6px; }
+    #auto .slot strong { display: block; margin-bottom: 4px; color: #111827; }
+
+    /* RWD */
+    @media (max-width: 960px) {
+      #auto .auto-wrap { grid-template-columns: 1fr; }
+      #auto .slots { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body id="top">
+  <!-- HEADER（沿用你的結構，文案改中文） -->
+  <header class="header" data-header>
+    <div class="overlay" data-overlay></div>
+
+    <div class="header-top">
+      <div class="container">
+        <a href="tel:+01123456790" class="helpline-box">
+          <div class="icon-box"><ion-icon name="call-outline"></ion-icon></div>
+          <div class="wrapper">
+            <p class="helpline-title">旅遊諮詢專線</p>
+            <p class="helpline-number">+01 (123) 4567 90</p>
+          </div>
+        </a>
+
+        <a href="#" class="logo">
+          <img src="./assets/images/logo.svg" alt="Tourly logo">
+        </a>
+
+        <div class="header-btn-group">
+          <button class="search-btn" aria-label="搜尋"><ion-icon name="search"></ion-icon></button>
+          <button class="nav-open-btn" aria-label="開啟選單" data-nav-open-btn><ion-icon name="menu-outline"></ion-icon></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-bottom">
+      <div class="container">
+        <ul class="social-list">
+          <li><a href="#" class="social-link"><ion-icon name="logo-facebook"></ion-icon></a></li>
+          <li><a href="#" class="social-link"><ion-icon name="logo-twitter"></ion-icon></a></li>
+          <li><a href="#" class="social-link"><ion-icon name="logo-youtube"></ion-icon></a></li>
+        </ul>
+
+        <nav class="navbar" data-navbar>
+          <div class="navbar-top">
+            <a href="#" class="logo"><img src="./assets/images/logo-blue.svg" alt="Tourly logo"></a>
+            <button class="nav-close-btn" aria-label="關閉選單" data-nav-close-btn><ion-icon name="close-outline"></ion-icon></button>
+          </div>
+
+          <ul class="navbar-list">
+            <li><a href="#home" class="navbar-link" data-nav-link>首頁</a></li>
+            <li><a href="#destination" class="navbar-link" data-nav-link>熱門目的地</a></li>
+            <li><a href="#package" class="navbar-link" data-nav-link>精選套裝</a></li>
+            <li><a href="#auto" class="navbar-link" data-nav-link>自動排行程</a></li>
+            <li><a href="#gallery" class="navbar-link" data-nav-link>旅客相簿</a></li>
+            <li><a href="#contact" class="navbar-link" data-nav-link>聯絡我們</a></li>
+          </ul>
+        </nav>
+
+        <button class="btn btn-primary">立即預訂</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <!-- HERO -->
+      <section class="hero" id="home">
+        <div class="container">
+          <h2 class="h1 hero-title">聰明旅行，就選 天天</h2>
+          <p class="hero-text">
+            專人規劃 × 在地資源 × 超值優惠。依你的<b>天數 / 預算 / 旅伴</b>客製行程，出發更省心。
+            早鳥最高現折 $3,000，還送機場接送！
+          </p>
+          <div class="btn-group">
+            <a class="btn btn-primary" href="#destination">探索目的地</a>
+            <a class="btn btn-secondary" href="#auto">立即試用自動排行程</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOUR SEARCH（改中文） -->
+      <section class="tour-search">
+        <div class="container">
+          <form action="" class="tour-search-form" onsubmit="event.preventDefault(); alert('已送出，我們將盡速與您聯繫。');">
+            <div class="input-wrapper">
+              <label for="destinationQ" class="input-label">目的地*</label>
+              <input type="text" id="destinationQ" required placeholder="輸入想去的城市/國家" class="input-field">
+            </div>
+            <div class="input-wrapper">
+              <label for="peopleQ" class="input-label">人數*</label>
+              <input type="number" id="peopleQ" required placeholder="2" class="input-field">
+            </div>
+            <div class="input-wrapper">
+              <label for="checkin" class="input-label">出發日*</label>
+              <input type="date" id="checkin" required class="input-field">
+            </div>
+            <div class="input-wrapper">
+              <label for="checkout" class="input-label">返回日*</label>
+              <input type="date" id="checkout" required class="input-field">
+            </div>
+            <button type="submit" class="btn btn-secondary">送出需求</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- POPULAR（中文行銷） -->
+      <section class="popular" id="destination">
+        <div class="container">
+          <p class="section-subtitle">Uncover Places</p>
+          <h2 class="h2 section-title">人氣目的地</h2>
+          <p class="section-text">從地中海夕陽到東方古都，精選高評價行程與必拍景點。</p>
+
+          <ul class="popular-list">
+            <li>
+              <div class="popular-card">
+                <figure class="card-img"><img src="./assets/images/popular-1.jpg" alt="San miguel, Italy" loading="lazy"></figure>
+                <div class="card-content">
+                  <div class="card-rating"><ion-icon name="star"></ion-icon><ion-icon name="star"></ion-icon><ion-icon name="star"></ion-icon><ion-icon name="star"></ion-icon><ion-icon name="star"></ion-icon></div>
+                  <p class="card-subtitle"><a href="#">義大利</a></p>
+                  <h3 class="h3 card-title"><a href="#">聖米格爾海灣</a></h3>
+                  <p class="card-text">沿岸小鎮 × 私房觀景台 × 海鮮餐桌，浪漫滿分。</p>
+                </div>
+              </div>
+            </li>
+
+            <li>
+              <div class="popular-card">
+                <figure class="card-img"><img src="./assets/images/popular-2.jpg" alt="Burj khalifa, Dubai" loading="lazy"></figure>
+                <div class="card-content">
+                  <div class="card-rating"><ion-icon name="star"></ion-icon><ion-icon name="star"></ionicon><ion-icon name="star"></ionicon><ion-icon name="star"></ionicon><ion-icon name="star"></ionicon></div>
+                  <p class="card-subtitle"><a href="#">杜拜</a></p>
+                  <h3 class="h3 card-title"><a href="#">哈里發塔</a></h3>
+                  <p class="card-text">世界級天際線、沙漠越野與米其林餐廳一次滿足。</p>
+                </div>
+              </div>
+            </li>
+
+            <li>
+              <div class="popular-card">
+                <figure class="card-img"><img src="./assets/images/popular-3.jpg" alt="Kyoto temple, Japan" loading="lazy"></figure>
+                <div class="card-content">
+                  <div class="card-rating"><ion-icon name="star"></ion-icon><ion-icon name="star"></ion-icon><ion-icon name="star"></ionicon><ion-icon name="star"></ionicon><ion-icon name="star"></ionicon></div>
+                  <p class="card-subtitle"><a href="#">日本</a></p>
+                  <h3 class="h3 card-title"><a href="#">京都清水寺</a></h3>
+                  <p class="card-text">和服體驗、茶道入門、古都小巷的慢時光。</p>
+                </div>
+              </div>
+            </li>
+          </ul>
+
+          <button class="btn btn-primary">更多目的地</button>
+        </div>
+      </section>
+
+      <!-- PACKAGES（中文行銷） -->
+      <section class="package" id="package">
+        <div class="container">
+          <p class="section-subtitle">Popular Packages</p>
+          <h2 class="h2 section-title">熱銷套裝行程</h2>
+          <p class="section-text">團體 / 親子 / 蜜月 / 自由行，一鍵預訂最省心。</p>
+
+          <ul class="package-list">
+            <li>
+              <div class="package-card">
+                <figure class="card-banner"><img src="./assets/images/packege-1.jpg" alt="Beach holiday" loading="lazy"></figure>
+                <div class="card-content">
+                  <h3 class="h3 card-title">海島度假・沙灘躺到飽</h3>
+                  <p class="card-text">五星連住｜私人海灘｜浮潛體驗｜海鮮晚宴</p>
+                  <ul class="card-meta-list">
+                    <li class="card-meta-item"><div class="meta-box"><ion-icon name="time"></ion-icon><p class="text">7天6夜</p></div></li>
+                    <li class="card-meta-item"><div class="meta-box"><ion-icon name="people"></ion-icon><p class="text">pax: 10</p></div></li>
+                    <li class="card-meta-item"><div class="meta-box"><ion-icon name="location"></ion-icon><p class="text">馬來西亞</p></div></li>
+                  </ul>
+                </div>
+                <div class="card-price">
+                  <div class="wrapper"><p class="reviews">(25 則評價)</p><div class="card-rating"><ion-icon name="star"></ion-icon><ion-icon name="star"></ion-icon><ion-icon name="star"></ionicon><ion-icon name="star"></ionicon><ion-icon name="star"></ionicon></div></div>
+                  <p class="price">$750 <span>/ 每人</span></p>
+                  <button class="btn btn-secondary">立即預訂</button>
+                </div>
+              </div>
+            </li>
+
+            <li>
+              <div class="package-card">
+                <figure class="card-banner"><img src="./assets/images/packege-2.jpg" alt="River holiday" loading="lazy"></figure>
+                <div class="card-content">
+                  <h3 class="h3 card-title">河谷漂流・森林野奢</h3>
+                  <p class="card-text">輕裝健行｜漂流體驗｜星空營地｜在地料理</p>
+                  <ul class="card-meta-list">
+                    <li class="card-meta-item"><div class="meta-box"><ion-icon name="time"></ion-icon><p class="text">7天6夜</p></div></li>
+                    <li class="card-meta-item"><div class="meta-box"><ion-icon name="people"></ion-icon><p class="text">pax: 10</p></div></li>
+                    <li class="card-meta-item"><div class="meta-box"><ion-icon name="location"></ion-icon><p class="text">馬來西亞</p></div></li>
+                  </ul>
+                </div>
+                <div class="card-price">
+                  <div class="wrapper"><p class="reviews">(20 則評價)</p><div class="card-rating"><ion-icon name="star"></ion-icon><ion-icon name="star"></ionicon><ion-icon name="star"></ionicon><ion-icon name="star"></ionicon><ion-icon name="star"></ionicon></div></div>
+                  <p class="price">$520 <span>/ 每人</span></p>
+                  <button class="btn btn-secondary">立即預訂</button>
+                </div>
+              </div>
+            </li>
+
+            <li>
+              <div class="package-card">
+                <figure class="card-banner"><img src="./assets/images/packege-3.jpg" alt="Santorini" loading="lazy"></figure>
+                <div class="card-content">
+                  <h3 class="h3 card-title">聖托里尼・週末小旅行</h3>
+                  <p class="card-text">藍白小鎮｜火山泥溫泉｜酒莊品酒｜打卡景點</p>
+                  <ul class="card-meta-list">
+                    <li class="card-meta-item"><div class="meta-box"><ion-icon name="time"></ion-icon><p class="text">7天6夜</p></div></li>
+                    <li class="card-meta-item"><div class="meta-box"><ion-icon name="people"></ion-icon><p class="text">pax: 10</p></div></li>
+                    <li class="card-meta-item"><div class="meta-box"><ion-icon name="location"></ion-icon><p class="text">希臘</p></div></li>
+                  </ul>
+                </div>
+                <div class="card-price">
+                  <div class="wrapper"><p class="reviews">(40 則評價)</p><div class="card-rating"><ion-icon name="star"></ion-icon><ion-icon name="star"></ionicon><ion-icon name="star"></ionicon><ion-icon name="star"></ionicon><ion-icon name="star"></ionicon></div></div>
+                  <p class="price">$660 <span>/ 每人</span></p>
+                  <button class="btn btn-secondary">立即預訂</button>
+                </div>
+              </div>
+            </li>
+          </ul>
+
+          <button class="btn btn-primary">查看所有套裝</button>
+        </div>
+      </section>
+
+      <!-- 自動編排行程（完整） -->
+      <section id="auto">
+        <div class="container">
+          <p class="section-subtitle">AUTO PLANNER</p>
+          <h2 class="h2 section-title">自動編排行程・一鍵生成你的旅行藍圖</h2>
+          <p class="section-subtitle">輸入天數、人數、風格與預算，系統會自動排出「早 / 午 / 晚」時段；支援重新洗牌、複製 JSON、匯出 iCal。</p>
+
+          <div class="auto-wrap">
+            <!-- 表單 -->
+            <div class="card">
+              <form id="planForm">
+                <label for="destination">主題/目的地*</label>
+                <select id="destination" class="input-field" required>
+                  <option value="">請選擇</option>
+                  <option>義大利海岸</option>
+                  <option>杜拜都會</option>
+                  <option>京都文化</option>
+                  <option>馬爾地夫海島</option>
+                  <option>冰島極光</option>
+                </select>
+
+                <label for="people">人數*</label>
+                <input id="people" type="number" class="input-field" min="1" placeholder="2" required>
+
+                <label for="days">天數*</label>
+                <input id="days" type="number" class="input-field" min="1" max="10" placeholder="3" required>
+
+                <label for="startDate">出發日</label>
+                <input id="startDate" type="date" class="input-field">
+
+                <label for="style">旅遊風格</label>
+                <select id="style" class="input-field">
+                  <option value="balanced">均衡</option>
+                  <option value="easy">悠閒</option>
+                  <option value="adventure">動感</option>
+                  <option value="family">親子</option>
+                  <option value="foodie">美食</option>
+                </select>
+
+                <label for="budget">預算（每人/日）</label>
+                <input id="budget" type="number" class="input-field" placeholder="1500">
+
+                <label for="must">必玩（可多選）</label>
+                <select id="must" multiple class="input-field">
+                  <option value="海上巡航">海上巡航</option>
+                  <option value="城市天際線觀景">城市天際線觀景</option>
+                  <option value="古蹟寺院導覽">古蹟寺院導覽</option>
+                  <option value="浮潛/海底世界">浮潛/海底世界</option>
+                  <option value="極光追尋">極光追尋</option>
+                </select>
+
+                <label for="wantNight">晚間是否安排表演/夜景</label>
+                <select id="wantNight" class="input-field">
+                  <option value="auto">自動判斷</option>
+                  <option value="yes">是</option>
+                  <option value="no">否</option>
+                </select>
+
+                <div class="toolbar">
+                  <button class="btn btn-primary" type="submit">⚡ 生成行程</button>
+                  <button class="btn btn-secondary" type="button" id="shuffleBtn">🎲 重新洗牌</button>
+                  <button class="btn btn-secondary" type="button" id="copyBtn">📋 複製 JSON</button>
+                  <button class="btn btn-secondary" type="button" id="downloadICS">📆 匯出 iCal</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- 預覽 -->
+            <div class="card">
+              <h3>你的旅程</h3>
+              <div id="summary" class="sum">先在左側輸入條件並生成行程</div>
+              <div id="itinerary" style="display:grid; gap:12px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GALLERY -->
+      <section class="gallery" id="gallery">
+        <div class="container">
+          <p class="section-subtitle">Photo Gallery</p>
+          <h2 class="h2 section-title">旅客真實分享</h2>
+          <p class="section-text">每張照片，都是一次說走就走的回憶。</p>
+          <ul class="gallery-list">
+            <li class="gallery-item"><figure class="gallery-image"><img src="./assets/images/gallery-1.jpg" alt="Gallery image"></figure></li>
+            <li class="gallery-item"><figure class="gallery-image"><img src="./assets/images/gallery-2.jpg" alt="Gallery image"></figure></li>
+            <li class="gallery-item"><figure class="gallery-image"><img src="./assets/images/gallery-3.jpg" alt="Gallery image"></figure></li>
+            <li class="gallery-item"><figure class="gallery-image"><img src="./assets/images/gallery-4.jpg" alt="Gallery image"></figure></li>
+            <li class="gallery-item"><figure class="gallery-image"><img src="./assets/images/gallery-5.jpg" alt="Gallery image"></figure></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="cta" id="contact">
+        <div class="container">
+          <div class="cta-content">
+            <p class="section-subtitle">Call To Action</p>
+            <h2 class="h2 section-title">準備好一趟難忘的旅程了嗎？</h2>
+            <p class="section-text">彈性改期、24/7 線上客服、在地嚮導即時支援。現在預訂最優惠！</p>
+          </div>
+          <a class="btn btn-secondary" href="mailto:info.tourly.com">聯絡我們</a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <!-- FOOTER（中文） -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="container">
+        <div class="footer-brand">
+          <a href="#" class="logo"><img src="./assets/images/logo.svg" alt="Tourly logo"></a>
+          <p class="footer-text">Tourly — 讓每一次旅行都剛剛好。專家規劃、在地資源、超值價格。</p>
+        </div>
+
+        <div class="footer-contact">
+          <h4 class="contact-title">聯絡我們</h4>
+          <p class="contact-text">有任何問題，歡迎來信或來電。</p>
+          <ul>
+            <li class="contact-item"><ion-icon name="call-outline"></ion-icon><a href="tel:+01123456790" class="contact-link">+01 (123) 4567 90</a></li>
+            <li class="contact-item"><ion-icon name="mail-outline"></ion-icon><a href="mailto:info.tourly.com" class="contact-link">info.tourly.com</a></li>
+            <li class="contact-item"><ion-icon name="location-outline"></ion-icon><address>3146 Koontz, California</address></li>
+          </ul>
+        </div>
+
+        <div class="footer-form">
+          <p class="form-text">訂閱電子報，掌握最新優惠與旅遊靈感！</p>
+          <form action="" class="form-wrapper" onsubmit="event.preventDefault(); alert('已訂閱！🎉');">
+            <input type="email" name="email" class="input-field" placeholder="輸入 Email" required>
+            <button type="submit" class="btn btn-secondary">訂閱</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p class="copyright">© 2025 Tourly. All rights reserved</p>
+        <ul class="footer-bottom-list">
+          <li><a href="#" class="footer-bottom-link">隱私政策</a></li>
+          <li><a href="#" class="footer-bottom-link">服務條款</a></li>
+          <li><a href="#" class="footer-bottom-link">FAQ</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- GO TO TOP -->
+  <a href="#top" class="go-top" data-go-top><ion-icon name="chevron-up-outline"></ion-icon></a>
+
+  <!-- 自動排行程：邏輯腳本（單檔內建） -->
+  <script>
+    // ------- 活動資料（可改成你的真實價目） -------
+    const DATA = {
+      '義大利海岸': [
+        { name: '阿瑪菲海岸巡航', price: 1600, slot: 'day',  tag: ['巡航', '自然'], dur: 6 },
+        { name: '波西塔諾美食散步', price: 900, slot: 'half', tag: ['美食', '悠閒'], dur: 3 },
+        { name: '卡布里藍洞', price: 1800, slot: 'half', tag: ['自然', '打卡'], dur: 3 }
+      ],
+      '杜拜都會': [
+        { name: '城市天際線觀景', price: 1200, slot: 'half', tag: ['夜景', '都會'], dur: 3 },
+        { name: '沙漠越野＋BBQ', price: 1500, slot: 'eve',  tag: ['體驗', '動感'], dur: 3 },
+        { name: '博物館與購物大道', price: 800,  slot: 'half', tag: ['文化', '悠閒'], dur: 3 }
+      ],
+      '京都文化': [
+        { name: '古蹟寺院導覽', price: 1000, slot: 'half', tag: ['文化', '親子'], dur: 3 },
+        { name: '和服漫遊與茶道', price: 1200, slot: 'half', tag: ['文化', '體驗'], dur: 3 },
+        { name: '鴨川夜景散策', price: 400,  slot: 'eve',  tag: ['夜景', '悠閒'], dur: 2 }
+      ],
+      '馬爾地夫海島': [
+        { name: '浮潛/海底世界', price: 1500, slot: 'day',  tag: ['動感', '自然'], dur: 6 },
+        { name: '日落巡航', price: 900,  slot: 'eve',  tag: ['夕陽', '悠閒'], dur: 2 },
+        { name: '海上SPA', price: 1200, slot: 'half', tag: ['放鬆', '親子'], dur: 3 }
+      ],
+      '冰島極光': [
+        { name: '極光追尋', price: 1300, slot: 'eve',  tag: ['夜景', '自然'], dur: 3 },
+        { name: '黃金圈一日', price: 1700, slot: 'day',  tag: ['自然', '地貌'], dur: 6 },
+        { name: '藍湖溫泉', price: 1100, slot: 'half', tag: ['放鬆', '悠閒'], dur: 3 }
+      ]
+    };
+
+    // 風格偏好
+    const STYLE = {
+      balanced:  { 動感:1,   親子:1,   悠閒:1.1, 美食:1,   文化:1 },
+      easy:      { 動感:.7,  親子:1.2, 悠閒:1.4, 美食:1.1, 文化:1.1 },
+      adventure: { 動感:1.5, 親子:.9,  悠閒:.7,  美食:1,   文化:1 },
+      family:    { 親子:1.6, 動感:.9,  悠閒:1.2, 美食:1.1, 文化:1.1 },
+      foodie:    { 美食:1.6, 親子:1,   動感:.9,  悠閒:1,   文化:1 }
+    };
+
+    const itinEl = document.getElementById('itinerary');
+    const summaryEl = document.getElementById('summary');
+    const form = document.getElementById('planForm');
+    let currentPlan = null;
+
+    const score = (act, style) => {
+      const pref = STYLE[style] || STYLE.balanced; let s = 1;
+      (act.tag || []).forEach(t => { if (pref[t] !== undefined) s *= pref[t]; });
+      return s;
+    };
+
+    function poolFor(dest){
+      let p = []; if(DATA[dest]) p = p.concat(DATA[dest]);
+      for(const k in DATA){ if(k !== dest) p = p.concat(DATA[k][0]); }
+      return p;
+    }
+
+    function incCost(day, act, people){ day.costPP += act.price; day.total += act.price * (people || 1); }
+    function setSlot(target, act, people){ const [d, key] = target; if(d[key]) return; d[key]=act; incCost(d, act, people); }
+    function firstEmpty(plan, keys){ for(const d of plan){ for(const k of keys){ if(!d[k]) return [d,k]; } } return null; }
+
+    function generate(days, dest, people, style, budget, mustList, startDate, wantNight){
+      const pool = poolFor(dest);
+      const plan = Array.from({length:days}, (_,i)=>({ day:i+1, date:null, morning:null, afternoon:null, evening:null, costPP:0, total:0 }));
+      if(startDate){ const base = new Date(startDate); plan.forEach((p,i)=>{ const dt=new Date(base); dt.setDate(base.getDate()+i); p.date = dt; }); }
+
+      // 必玩優先
+      const slotType = (name)=> { const f = pool.find(x=>x.name===name); return f ? f.slot : 'half'; }
+      mustList.filter(Boolean).forEach(m=>{
+        const a = pool.find(x=>x.name===m) || pool.find(x=>x.name.includes(m));
+        if(!a) return;
+        const s = slotType(m);
+        if(s==='day'){
+          const t = plan.find(d=>!d.morning && !d.afternoon); if(t){ t.morning=a; t.afternoon=a; incCost(t,a,people); incCost(t,a,people); }
+        }else if(s==='eve'){
+          const t = firstEmpty(plan, ['evening']); if(t) setSlot(t, a, people);
+        }else{
+          const t = firstEmpty(plan, ['morning','afternoon']); if(t) setSlot(t, a, people);
+        }
+      });
+
+      // 風格補齊
+      for(const d of plan){
+        const slots = [['morning','half'],['afternoon','half'],['evening','eve']];
+        for(const [key, need] of slots){
+          if(!d[key]){
+            const c = pool.filter(a => (need==='eve' ? a.slot==='eve' : a.slot!=='eve'));
+            c.sort((a,b)=> score(b,style)-score(a,style));
+            if(c[0]) setSlot([d,key], c[0], people);
+          }
+        }
+        // 夜間偏好
+        const wday = d.date ? d.date.getDay() : null; // 0: Sun
+        const shouldNight = wantNight==='yes' || (wantNight==='auto' && (wday===5 || wday===6));
+        if(shouldNight && !d.evening){
+          const night = pool.find(a=> a.slot==='eve') || { name:'城市夜景散步', price:400, slot:'eve', tag:['夜景'] };
+          setSlot([d,'evening'], night, people);
+        }
+      }
+
+      // 預算微調
+      if(budget){
+        for(const d of plan){
+          if(d.costPP > budget){
+            const cheap = pool.filter(a => a.price<=700 && a.slot!=='eve').sort((a,b)=>a.price-b.price)[0];
+            if(cheap && d.afternoon){
+              d.total -= d.afternoon.price*(people||1);
+              d.costPP -= d.afternoon.price;
+              d.afternoon = cheap;
+              incCost(d, cheap, people);
+            }
+          }
+        }
+      }
+      return plan;
+    }
+
+    function render(plan){
+      itinEl.innerHTML = '';
+      let total=0, totalPP=0; plan.forEach(p=>{ total+=p.total; totalPP+=p.costPP; });
+      summaryEl.innerHTML = `共 <b>${plan.length}</b> 天 · 每人約 <b>$${Math.round(totalPP)}</b> · 團體總額 <b>$${Math.round(total)}</b>`;
+      for(const p of plan){
+        const box = document.createElement('div'); box.className='itinerary-day';
+        const title = document.createElement('div'); title.innerHTML = `<b>Day ${p.day}</b> ${p.date? '· '+p.date.toLocaleDateString(): ''} · <span style="color:#64748b">$${Math.round(p.costPP)}/人</span>`;
+        const grid = document.createElement('div'); grid.className='slots';
+        grid.appendChild(slot('早上', p.morning));
+        grid.appendChild(slot('下午', p.afternoon));
+        grid.appendChild(slot('晚上', p.evening));
+        box.appendChild(title); box.appendChild(grid); itinEl.appendChild(box);
+      }
+    }
+    function slot(label, act){
+      const div = document.createElement('div'); div.className='slot';
+      div.innerHTML = `<h4>${label}</h4><strong>${act? act.name:'（空檔）自由活動'}</strong><div style="color:#6b7280;font-size:13px">${act?.tag?.join(' · ')||''}</div><div style="color:#6b7280;font-size:13px;margin-top:4px">費用：${act? '$'+act.price:'—'}</div>`;
+      return div;
+    }
+    const selectedMust = ()=> Array.from(document.getElementById('must').selectedOptions).map(o=>o.value);
+
+    document.getElementById('planForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const dest = document.getElementById('destination').value;
+      const people = +document.getElementById('people').value || 1;
+      const days = +document.getElementById('days').value || 1;
+      const style = document.getElementById('style').value;
+      const budget = +document.getElementById('budget').value || null;
+      const must = selectedMust();
+      const startDate = document.getElementById('startDate').value || null;
+      const wantNight = document.getElementById('wantNight').value;
+      currentPlan = generate(days, dest, people, style, budget, must, startDate, wantNight);
+      render(currentPlan);
+    });
+
+    document.getElementById('shuffleBtn').addEventListener('click', ()=>{
+      if(!currentPlan){ document.getElementById('planForm').requestSubmit(); return; }
+      const dest = document.getElementById('destination').value;
+      const people = +document.getElementById('people').value || 1;
+      const days = +document.getElementById('days').value || 1;
+      const style = document.getElementById('style').value;
+      const budget = +document.getElementById('budget').value || null;
+      const must = selectedMust();
+      const startDate = document.getElementById('startDate').value || null;
+      const wantNight = document.getElementById('wantNight').value;
+      currentPlan = generate(days, dest, people, style, budget, must, startDate, wantNight);
+      render(currentPlan);
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', ()=>{
+      if(!currentPlan){ alert('請先生成行程'); return; }
+      const json = JSON.stringify(currentPlan.map(p=>({
+        day: p.day,
+        date: p.date? p.date.toISOString().slice(0,10): null,
+        morning: p.morning?.name || null,
+        afternoon: p.afternoon?.name || null,
+        evening: p.evening?.name || null,
+        costPP: Math.round(p.costPP)
+      })), null, 2);
+      navigator.clipboard.writeText(json).then(()=> alert('已複製 JSON'));
+    });
+
+    document.getElementById('downloadICS').addEventListener('click', ()=>{
+      if(!currentPlan){ alert('請先生成行程'); return; }
+      const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:Tourly-Planner'];
+      for(const p of currentPlan){
+        const base = p.date? new Date(p.date): new Date();
+        const slots = [['morning','T090000','T120000'],['afternoon','T140000','T170000'],['evening','T193000','T213000']];
+        for(const [key, st, et] of slots){
+          const act = p[key]; if(!act) continue;
+          const fmt = (d)=> d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+          const s=new Date(base), e=new Date(base);
+          const [sh,sm,ss]=st.slice(1).match(/.{1,2}/g); s.setUTCHours(+sh-8,+sm,+ss);
+          const [eh,em,es]=et.slice(1).match(/.{1,2}/g); e.setUTCHours(+eh-8,+em,+es);
+          lines.push('BEGIN:VEVENT','UID:'+ (crypto.randomUUID ? crypto.randomUUID() : (Date.now()+Math.random()).toString(36)),
+            'DTSTAMP:'+fmt(new Date()), 'DTSTART:'+fmt(s), 'DTEND:'+fmt(e), 'SUMMARY:'+('Day '+p.day+' · '+act.name),'END:VEVENT');
+        }
+      }
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\n')], {type:'text/calendar'});
+      const a=document.createElement('a'); a.download='tourly-plan.ics'; a.href=URL.createObjectURL(blob); a.click();
+    });
+  </script>
+
+  <!-- 既有 scripts -->
+  <script src="./assets/js/script.js"></script>
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+</body>
+</html>
